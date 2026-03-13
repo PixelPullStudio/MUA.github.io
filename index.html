@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pixel Pull Studio</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f0f0f;
+      --surface: #191919;
+      --surface2: #222222;
+      --border: #2a2a2a;
+      --text: #e8e8e8;
+      --muted: #666;
+      --accent: #ffffff;
+      --radius: 24px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── HEADER ── */
+    header {
+      padding: 48px 40px 32px;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      background: rgba(15,15,15,0.92);
+      backdrop-filter: blur(12px);
+      z-index: 100;
+    }
+
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .studio-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.3em;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    h1 {
+      font-size: clamp(22px, 5vw, 38px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--accent);
+    }
+
+    .portfolio-tag {
+      display: inline-block;
+      margin-top: 10px;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 4px 12px;
+      border-radius: 100px;
+    }
+
+    /* ── DESKTOP GRID ── */
+    .grid-section {
+      max-width: 960px;
+      margin: 48px auto;
+      padding: 0 40px 80px;
+    }
+
+    .video-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    /* ── VIDEO CARD ── */
+    .video-card {
+      position: relative;
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      aspect-ratio: 9/16;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .video-card:hover {
+      transform: translateY(-3px);
+      border-color: #444;
+    }
+
+    .video-card iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+      pointer-events: none;
+    }
+
+    /* Overlay covers iframe so we capture clicks */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0,0,0,0.45);
+      transition: background 0.25s ease;
+    }
+
+    .video-card.playing .overlay {
+      background: transparent;
+      pointer-events: none; /* let user interact with player */
+    }
+
+    .play-btn {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.95);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .video-card.playing .play-btn {
+      opacity: 0;
+      transform: scale(0.8);
+    }
+
+    .play-btn svg {
+      width: 22px;
+      height: 22px;
+      fill: #111;
+      margin-left: 3px;
+    }
+
+    .card-label {
+      position: absolute;
+      bottom: 14px;
+      left: 14px;
+      right: 14px;
+      z-index: 3;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.55);
+      pointer-events: none;
+    }
+
+    .video-card.playing .card-label {
+      opacity: 0;
+    }
+
+    /* ── MOBILE REELS ── */
+    @media (max-width: 640px) {
+      header { padding: 28px 20px 20px; }
+
+      .grid-section {
+        padding: 0;
+        margin: 0;
+      }
+
+      .video-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+      }
+
+      .video-card {
+        border-radius: 0;
+        border-left: none;
+        border-right: none;
+        border-top: none;
+        width: 100vw;
+        aspect-ratio: 9/16;
+        min-height: 100svh;
+        scroll-snap-align: start;
+      }
+
+      /* Reels scroll container */
+      .video-grid {
+        overflow-y: scroll;
+        scroll-snap-type: y mandatory;
+        height: 100svh;
+        scrollbar-width: none;
+      }
+
+      .video-grid::-webkit-scrollbar { display: none; }
+
+      .grid-section {
+        height: 100svh;
+        overflow: hidden;
+      }
+
+      /* Push header out of scroll flow */
+      body {
+        display: flex;
+        flex-direction: column;
+        height: 100svh;
+        overflow: hidden;
+      }
+
+      header {
+        position: relative;
+        z-index: 100;
+        flex-shrink: 0;
+        padding: 18px 20px;
+      }
+
+      /* On mobile cards take full remaining height */
+      .video-card {
+        min-height: calc(100svh - 80px);
+        flex-shrink: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <p class="studio-label">Pixel Pull Studio</p>
+    <h1>MUA Video Portfolio</h1>
+    <span class="portfolio-tag">5 Works</span>
+  </div>
+</header>
+
+<section class="grid-section">
+  <div class="video-grid" id="videoGrid">
+
+    <!-- ── CARD 1 ── -->
+    <div class="video-card" data-idx="0">
+      <iframe
+        id="player-0"
+        src="https://drive.google.com/file/d/1g18RXByBW34DJxDgPMRfwSL7q9rNxvOo/preview"
+        allow="autoplay; fullscreen"
+        allowfullscreen>
+      </iframe>
+      <div class="overlay">
+        <div class="play-btn">
+          <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        </div>
+      </div>
+      <p class="card-label">Look 01</p>
+    </div>
+
+    <!-- ── CARD 2 ── -->
+    <div class="video-card" data-idx="1">
+      <iframe
+        id="player-1"
+        src="https://drive.google.com/file/d/1t_HYcMtd1qYfFUBKzZW6yGzTRxtffzGm/preview"
+        allow="autoplay; fullscreen"
+        allowfullscreen>
+      </iframe>
+      <div class="overlay">
+        <div class="play-btn">
+          <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        </div>
+      </div>
+      <p class="card-label">Look 02</p>
+    </div>
+
+    <!-- ── CARD 3 ── -->
+    <div class="video-card" data-idx="2">
+      <iframe
+        id="player-2"
+        src="https://drive.google.com/file/d/1NKui0xoNgmtAotsiQ5CE4BKz5Saa0iHO/preview"
+        allow="autoplay; fullscreen"
+        allowfullscreen>
+      </iframe>
+      <div class="overlay">
+        <div class="play-btn">
+          <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        </div>
+      </div>
+      <p class="card-label">Look 03</p>
+    </div>
+
+    <!-- ── CARD 4 ── -->
+    <div class="video-card" data-idx="3">
+      <iframe
+        id="player-3"
+        src="https://drive.google.com/file/d/1Xie4UvpoHQKbLk7ySnKScmwO2LoDgDmd/preview"
+        allow="autoplay; fullscreen"
+        allowfullscreen>
+      </iframe>
+      <div class="overlay">
+        <div class="play-btn">
+          <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        </div>
+      </div>
+      <p class="card-label">Look 04</p>
+    </div>
+
+    <!-- ── CARD 5 ── -->
+    <div class="video-card" data-idx="4">
+      <iframe
+        id="player-4"
+        src="https://drive.google.com/file/d/https://drive.google.com/file/d/1V4XJwrGYhEwFC8QdAqAemDWxk8WzoeO4/view?usp=drive_link/preview"
+        allow="autoplay; fullscreen"
+        allowfullscreen>
+      </iframe>
+      <div class="overlay">
+        <div class="play-btn">
+          <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        </div>
+      </div>
+      <p class="card-label">Look 05</p>
+    </div>
+
+  </div>
+</section>
+
+<script>
+  const cards = document.querySelectorAll('.video-card');
+  let currentPlaying = null;
+
+  function stopCard(card) {
+    if (!card) return;
+    const iframe = card.querySelector('iframe');
+    // Reload iframe to stop playback (works for Drive embeds)
+    iframe.src = iframe.src;
+    card.classList.remove('playing');
+    currentPlaying = null;
+  }
+
+  function playCard(card) {
+    const iframe = card.querySelector('iframe');
+    // Append autoplay param
+    const base = iframe.src.split('?')[0];
+    iframe.src = base + '?autoplay=1';
+    card.classList.add('playing');
+    currentPlaying = card;
+  }
+
+  cards.forEach(card => {
+    card.addEventListener('click', () => {
+      if (card === currentPlaying) return; // already playing, do nothing
+      stopCard(currentPlaying);
+      playCard(card);
+    });
+  });
+</script>
+
+</body>
+</html>
